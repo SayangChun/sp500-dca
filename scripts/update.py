@@ -78,6 +78,62 @@ def is_suspended(status: str | None) -> bool:
     return any(kw in status for kw in SUSPEND_KEYWORDS)
 
 
+def schedule_entry(fund_cfg: dict, day: str) -> dict:
+    """返回指定日期适用的定投计划分段（未配置 amount_schedule 时返回空字典）。"""
+    schedule = fund_cfg.get("amount_schedule")
+    if not schedule:
+        return {}
+    entry: dict = {}
+    for item in sorted(schedule, key=lambda x: x["from"]):
+        if day >= item["from"]:
+            entry = item
+    return entry
+
+
+def amount_on(fund_cfg: dict, day: str) -> float:
+    """指定日期的定投金额；由 amount_schedule 分段决定，未配置时回退 daily_amount。"""
+    schedule = fund_cfg.get("amount_schedule")
+    if not schedule:
+        return float(fund_cfg.get("daily_amount") or 0.0)
+    return float(schedule_entry(fund_cfg, day).get("daily_amount") or 0.0)
+
+
+def current_daily_amount(fund_cfg: dict) -> float:
+    """最新一段（当前）每日定投金额。"""
+    schedule = fund_cfg.get("amount_schedule")
+    if not schedule:
+        return float(fund_cfg.get("daily_amount") or 0.0)
+    last = sorted(schedule, key=lambda x: x["from"])[-1]
+    return float(last.get("daily_amount") or 0.0)
+
+
+def validate_schedule(fund_cfg: dict, start_date: str) -> None:
+    """校验定投计划分段，避免日期或金额写错导致历史定投被漏算/错算。"""
+    schedule = fund_cfg.get("amount_schedule")
+    if not schedule:
+        return
+    prev = ""
+    for entry in schedule:
+        day = entry.get("from") or ""
+        try:
+            datetime.strptime(day, "%Y-%m-%d")
+        except ValueError as exc:
+            raise ValueError(f"{fund_cfg['code']} 的 amount_schedule 日期无效：{day!r}") from exc
+        if prev and day <= prev:
+            raise ValueError(
+                f"{fund_cfg['code']} 的 amount_schedule 必须按日期严格递增：{day}"
+            )
+        prev = day
+        if float(entry.get("daily_amount") or 0) < 0:
+            raise ValueError(f"{fund_cfg['code']} 的 amount_schedule 金额不能为负：{day}")
+    first = sorted(schedule, key=lambda x: x["from"])[0]["from"]
+    if first > start_date:
+        raise ValueError(
+            f"{fund_cfg['code']} 的 amount_schedule 首段 {first} 晚于起投日 {start_date}，"
+            "会导致首段之前的定投被漏算"
+        )
+
+
 # --------------------------------------------------------------------------- #
 # 数据抓取
 # --------------------------------------------------------------------------- #
@@ -273,7 +329,6 @@ def compute_fund(
     confirm_lag: int,
     share_decimals: int,
 ) -> dict:
-    amount = float(fund_cfg["daily_amount"])
     fee_rate = float(fund_cfg.get("purchase_fee_rate") or 0.0)
     all_days = [d for d, _ in navs]
     # 交易日历 = 已披露净值日 + 其后的工作日（仅用于推算 T+N 确认日）
@@ -295,8 +350,25 @@ def compute_fund(
         if day < start_date:
             continue
 
+        entry = schedule_entry(fund_cfg, day)
+        amount = amount_on(fund_cfg, day)
+        if amount <= 0:
+            # 该日不在定投计划内（例如该份额已停止定投），不买入，也不计为「暂停申购」
+            continue
+
         st = status.get(day, "")
-        if day in forced_suspended or is_suspended(st):
+        suspended = day in forced_suspended or is_suspended(st)
+        dist_limit = entry.get("distribution_limit")
+        if (
+            suspended
+            and day not in forced_suspended
+            and dist_limit is not None
+            and amount <= float(dist_limit)
+        ):
+            # 公告为「代销机构限额、直销机构暂停申购」时，接口整体状态可能显示为暂停申购；
+            # 定投走代销渠道且金额不超过代销限额，视为可申购
+            suspended = False
+        if suspended:
             skipped.append(
                 {
                     "date": day,
@@ -335,7 +407,8 @@ def compute_fund(
             }
         )
 
-    latest_nav = daily[-1]["nav"] if daily else 0.0
+    # 最新净值取净值序列最后一条：份额停止定投后仍需按最新净值估值
+    latest_nav_date, latest_nav = navs[-1] if navs else ("", 0.0)
     market_value = shares * latest_nav
     profit = market_value - invested
 
@@ -343,7 +416,7 @@ def compute_fund(
 
     # 工作日却没有净值 = 市场休市日（法定节假日），当日基金不受理申购
     market_closed = find_market_closed(
-        navs, start_date, daily[-1]["date"] if daily else start_date
+        navs, start_date, latest_nav_date or start_date
     )
 
     # 可选：与用户 App 中的实际份额核对
@@ -363,7 +436,7 @@ def compute_fund(
         "name": fund_cfg["name"],
         "short_name": fund_cfg.get("short_name", fund_cfg["name"]),
         "share_class": fund_cfg.get("share_class", ""),
-        "daily_amount": round_half_up(amount, 2),
+        "daily_amount": round_half_up(current_daily_amount(fund_cfg), 2),
         "purchase_fee_rate": fee_rate,
         "daily_limit": fund_cfg.get("daily_limit"),
         "trading_days": len(daily),
@@ -373,7 +446,7 @@ def compute_fund(
         "total_fee": total_fee,
         "avg_cost": round(invested / shares, 4) if shares else 0.0,
         "latest_nav": round(latest_nav, 4),
-        "latest_nav_date": daily[-1]["date"] if daily else "",
+        "latest_nav_date": latest_nav_date,
         "market_value": round_half_up(market_value, 2),
         "profit": round_half_up(profit, 2),
         "return_rate": round(profit / invested, 6) if invested else 0.0,
@@ -381,12 +454,15 @@ def compute_fund(
         "daily": daily,
         "skipped": skipped,
         "market_closed": market_closed,
+        "nav_series": [[d, round(nav, 4)] for d, nav in navs if d >= start_date],
     }
 
 
 def build_timeline(fund_results: list[dict]) -> list[dict]:
     """合并各基金为组合层面的逐日累计曲线（仅含实际执行定投的交易日）。"""
     index = {f["code"]: {r["date"]: r for r in f["daily"]} for f in fund_results}
+    # 即使某只基金当日没有定投（如已停止定投），持仓市值也要按当日净值重估
+    nav_index = {f["code"]: dict(f.get("nav_series") or []) for f in fund_results}
     dates = sorted({d for f in fund_results for d in index[f["code"]]})
 
     state = {f["code"]: {"cum_invested": 0.0, "cum_shares": 0.0, "nav": 0.0} for f in fund_results}
@@ -395,14 +471,15 @@ def build_timeline(fund_results: list[dict]) -> list[dict]:
     for day in dates:
         invested = value = 0.0
         for f in fund_results:
-            rec = index[f["code"]].get(day)
+            code = f["code"]
+            rec = index[code].get(day)
             if rec:
-                state[f["code"]] = {
-                    "cum_invested": rec["cum_invested"],
-                    "cum_shares": rec["cum_shares"],
-                    "nav": rec["nav"],
-                }
-            cur = state[f["code"]]
+                state[code]["cum_invested"] = rec["cum_invested"]
+                state[code]["cum_shares"] = rec["cum_shares"]
+            nav = nav_index[code].get(day)
+            if nav is not None:
+                state[code]["nav"] = nav
+            cur = state[code]
             invested += cur["cum_invested"]
             value += cur["cum_shares"] * cur["nav"]
         timeline.append(
@@ -553,6 +630,38 @@ def _signed_pct(value: float) -> str:
     return f"{'+' if value >= 0 else ''}{value * 100:.2f}%"
 
 
+def _daily_amount_cell(f: dict, cur: str) -> str:
+    amt = float(f.get("daily_amount") or 0.0)
+    return f"{cur}{amt:.2f}" if amt > 0 else "—"
+
+
+def _schedule_text(fund_cfg: dict, cur: str) -> str:
+    schedule = fund_cfg.get("amount_schedule")
+    if not schedule:
+        return f"每个可申购交易日 {cur}{float(fund_cfg.get('daily_amount') or 0):.2f}"
+    parts: list[str] = []
+    for entry in sorted(schedule, key=lambda item: item["from"]):
+        amt = float(entry.get("daily_amount") or 0.0)
+        if amt > 0:
+            parts.append(f"{entry['from']} 起每个可申购交易日 {cur}{amt:.2f}")
+        else:
+            parts.append(f"{entry['from']} 起不再定投")
+    return "；".join(parts)
+
+
+def _fund_rule_text(f: dict, fund_cfg: dict, cur: str) -> str:
+    parts = [_schedule_text(fund_cfg, cur)]
+    fee = f.get("purchase_fee_rate") or 0.0
+    parts.append("免申购费" if not fee else f"申购费率 {fee * 100:g}%")
+    limit = f.get("daily_limit")
+    if limit and float(f.get("daily_amount") or 0) > 0:
+        parts.append(f"单日累计购买上限 {cur}{limit:.0f}")
+    note = fund_cfg.get("note")
+    if note:
+        parts.append(note)
+    return f"{f['name']}（{f['code']}）：" + "；".join(parts)
+
+
 def render_readme(
     config: dict,
     funds: list[dict],
@@ -573,6 +682,7 @@ def render_readme(
     }
     skipped_all = aggregate_skipped(funds)
     closed_all = aggregate_market_closed(funds, config.get("holiday_names") or {})
+    fund_cfgs = {fc["code"]: fc for fc in config.get("funds", [])}
 
     lines: list[str] = []
     lines.append(f"# {config['title']}")
@@ -595,6 +705,13 @@ def render_readme(
     lines.append("## 当前状态")
     lines.append("")
     lines.append(f"- **开始定投**：{config['start_date']}（持续定投，无终止日期）")
+    plan_parts = [
+        f"{f['short_name']} {cur}{f['daily_amount']:.2f}/交易日"
+        if float(f.get("daily_amount") or 0) > 0
+        else f"{f['short_name']} 已停止定投"
+        for f in funds
+    ]
+    lines.append(f"- **当前定投**：{'；'.join(plan_parts)}")
     lines.append(f"- **最新净值日**：{latest_date}")
     lines.append(f"- **实际定投交易日**：{total['trading_days']} 天")
     if skipped_all:
@@ -612,7 +729,7 @@ def render_readme(
     lines.append("|:---|:---:|:---:|:---:|---:|---:|---:|---:|---:|---:|---:|")
     for f in funds:
         lines.append(
-            f"| {f['short_name']} | {f['code']} | {cur}{f['daily_amount']:.2f} | {f['trading_days']} | "
+            f"| {f['short_name']} | {f['code']} | {_daily_amount_cell(f, cur)} | {f['trading_days']} | "
             f"{cur}{_fmt_money(f['invested'])} | {f['shares']:,.2f} | {f['avg_cost']:.4f} | "
             f"{f['latest_nav']:.4f} | {cur}{_fmt_money(f['market_value'])} | "
             f"{cur}{_signed(f['profit'])} | {_signed_pct(f['return_rate'])} |"
@@ -624,6 +741,18 @@ def render_readme(
         f"**{cur}{_signed(total['profit'])}** | **{_signed_pct(total['return_rate'])}** |"
     )
     lines.append("")
+    changes = config.get("rule_changes") or []
+    if changes:
+        lines.append("## 定投调整记录")
+        lines.append("")
+        lines.append("| 生效日期 | 调整内容 | 依据 |")
+        lines.append("|:---|:---|:---|")
+        for c in changes:
+            src = c.get("source") or ""
+            if c.get("url"):
+                src = f"[{src}]({c['url']})" if src else c["url"]
+            lines.append(f"| {c['date']} | {c['change']} | {src} |")
+        lines.append("")
     lines.append("## 定投曲线")
     lines.append("")
     lines.append("![定投曲线](reports/curve.svg)")
@@ -669,7 +798,10 @@ def render_readme(
     lines.append("## 定投规则（按境内基金实际开放申购口径）")
     lines.append("")
     lines.append("1. **投资日**：仅在该基金为交易日的当天执行；非交易日不申购。")
-    lines.append("2. **申购状态**：仅当该交易日「开放申购」时执行；公告「暂停申购」的交易日一律不执行。")
+    lines.append(
+        "2. **申购状态**：仅当该交易日可申购时执行；公告「暂停申购」的交易日不执行"
+        "（若公告为「代销机构限额、直销机构暂停申购」，定投金额不超过代销限额时视为可申购）。"
+    )
     lines.append("3. **申购时段**：交易日 9:30–15:00；15:00 前提交的申请视为当日（T 日）。")
     lines.append(f"4. **确认规则**：QDII 基金按 **T 日单位净值**确认份额，**T+{lag} 个交易日**确认。")
     lines.append(
@@ -678,14 +810,8 @@ def render_readme(
     )
     lines.append("")
     for f in funds:
-        limit = f.get("daily_limit")
-        limit_txt = f"，单日累计购买上限 {cur}{limit:.0f}" if limit else ""
-        fee = f.get("purchase_fee_rate") or 0.0
-        fee_txt = "，免申购费" if not fee else f"，申购费率 {fee * 100:g}%"
-        lines.append(
-            f"- {f['name']}（{f['code']}）：每个可申购交易日 {cur}{f['daily_amount']:.2f}"
-            f"{fee_txt}{limit_txt}"
-        )
+        cfg_f = fund_cfgs.get(f["code"], {"daily_amount": f.get("daily_amount", 0)})
+        lines.append(f"- {_fund_rule_text(f, cfg_f, cur)}")
     lines.append(f"- 起投日：{config['start_date']}，无终止日期。")
     lines.append("")
     lines.append("## 净值披露节奏")
@@ -745,6 +871,7 @@ h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: -0.01em; }
 .down { color: var(--down); }
 .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 18px 10px; margin-bottom: 24px; }
 .panel h2 { font-size: 15px; margin: 0 0 14px; font-weight: 600; }
+.panel a { color: var(--blue); text-decoration: none; }
 .chart svg { width: 100%; height: auto; display: block; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
 th, td { padding: 10px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -774,6 +901,7 @@ def render_html(
     svg = render_curve_svg(timeline)
     skipped_all = aggregate_skipped(funds)
     closed_all = aggregate_market_closed(funds, config.get("holiday_names") or {})
+    fund_cfgs = {fc["code"]: fc for fc in config.get("funds", [])}
 
     def cls(v: float) -> str:
         return "up" if v > 0 else ("down" if v < 0 else "")
@@ -806,13 +934,35 @@ def render_html(
 
     fund_rows = "".join(
         f"<tr><td>{f['short_name']}</td><td>{f['code']}</td>"
-        f"<td>{cur}{f['daily_amount']:.2f}</td><td>{f['trading_days']}</td><td>{f['invested']:,.2f}</td>"
+        f"<td>{_daily_amount_cell(f, cur)}</td><td>{f['trading_days']}</td><td>{f['invested']:,.2f}</td>"
         f"<td>{f['shares']:,.2f}</td><td>{f['avg_cost']:.4f}</td><td>{f['latest_nav']:.4f}</td>"
         f"<td>{f['market_value']:,.2f}</td>"
         f'<td class="{cls(f["profit"])}">{_signed(f["profit"])}</td>'
         f'<td class="{cls(f["profit"])}">{_signed_pct(f["return_rate"])}</td></tr>'
         for f in funds
     )
+
+    changes = config.get("rule_changes") or []
+    changes_panel = ""
+    if changes:
+        change_rows = ""
+        for c in changes:
+            src = c.get("source") or ""
+            if c.get("url"):
+                src = f'<a href="{c["url"]}">{src or c["url"]}</a>'
+            change_rows += (
+                f"<tr><td>{c['date']}</td>"
+                f'<td style="white-space:normal;text-align:left">{c["change"]}</td>'
+                f'<td style="white-space:normal;text-align:left">{src}</td></tr>'
+            )
+        changes_panel = f"""
+  <div class="panel">
+    <h2>定投调整记录</h2>
+    <table>
+      <thead><tr><th>生效日期</th><th style="text-align:left">调整内容</th><th style="text-align:left">依据</th></tr></thead>
+      <tbody>{change_rows}</tbody>
+    </table>
+  </div>"""
 
     fund0 = funds[0]["daily"]
     recent_rows = ""
@@ -861,9 +1011,12 @@ def render_html(
   </div>"""
 
     rules = "".join(
-        f"<li>{f['name']}（{f['code']}）：每个可申购交易日 {cur}{f['daily_amount']:.2f}"
-        + ("，免申购费" if not (f.get("purchase_fee_rate") or 0) else f"，申购费率 {f['purchase_fee_rate'] * 100:g}%")
-        + (f"，单日累计购买上限 {cur}{f['daily_limit']:.0f}" if f.get("daily_limit") else "")
+        "<li>"
+        + _fund_rule_text(
+            f,
+            fund_cfgs.get(f["code"], {"daily_amount": f.get("daily_amount", 0)}),
+            cur,
+        )
         + "</li>"
         for f in funds
     )
@@ -898,6 +1051,7 @@ def render_html(
       <tbody>{fund_rows}</tbody>
     </table>
   </div>
+{changes_panel}
 
   <div class="panel">
     <h2>最近记录</h2>
@@ -914,7 +1068,7 @@ def render_html(
     <div class="note">
       <ol>
         <li>投资日：仅在该基金为交易日的当天执行；非交易日不申购。</li>
-        <li>申购状态：仅当该交易日「开放申购」时执行；公告「暂停申购」的交易日一律不执行。</li>
+        <li>申购状态：仅当该交易日可申购时执行；公告「暂停申购」的交易日不执行（若公告为「代销机构限额、直销机构暂停申购」，定投金额不超过代销限额时视为可申购）。</li>
         <li>申购时段：交易日 9:30–15:00；15:00 前提交的申请视为当日（T 日）。</li>
         <li>确认规则：QDII 基金按 <b>T 日单位净值</b>确认份额，<b>T+{lag} 个交易日</b>确认。</li>
         <li>份额计算：净申购金额 = 定投金额 ÷ (1 + 申购费率)；份额 = 净申购金额 ÷ T 日单位净值，四舍五入保留 <b>{share_decimals} 位小数</b>。</li>
@@ -953,13 +1107,14 @@ def main() -> int:
     status_sources: dict[str, str] = {}
     warnings: list[str] = []
     for fund_cfg in config["funds"]:
+        validate_schedule(fund_cfg, start_date)
         code = fund_cfg["code"]
-        amt = float(fund_cfg["daily_amount"])
+        amt = current_daily_amount(fund_cfg)
         limit = fund_cfg.get("daily_limit")
         floor = fund_cfg.get("min_amount")
-        if limit is not None and amt > float(limit):
+        if amt > 0 and limit is not None and amt > float(limit):
             warnings.append(f"{code} 每日定投 {amt:.2f} 超过单日累计购买上限 {float(limit):.2f}")
-        if floor is not None and amt < float(floor):
+        if amt > 0 and floor is not None and amt < float(floor):
             warnings.append(f"{code} 每日定投 {amt:.2f} 低于起投金额 {float(floor):.2f}")
 
         _, navs = fetch_fund_nav(code)
@@ -991,7 +1146,7 @@ def main() -> int:
 
     total = {
         "daily_amount": round_half_up(sum(f["daily_amount"] for f in fund_results), 2),
-        "trading_days": max((f["trading_days"] for f in fund_results), default=0),
+        "trading_days": len({r["date"] for f in fund_results for r in f["daily"]}),
         "skipped_days": len(aggregate_skipped(fund_results)),
         "invested": round_half_up(sum(f["invested"] for f in fund_results), 2),
         "shares": round_half_up(sum(f["shares"] for f in fund_results), share_decimals),
@@ -1018,7 +1173,10 @@ def main() -> int:
         "market_closed": aggregate_market_closed(
             fund_results, config.get("holiday_names") or {}
         ),
-        "funds": [{k: v for k, v in f.items() if k != "daily"} for f in fund_results],
+        "funds": [
+            {k: v for k, v in f.items() if k not in ("daily", "nav_series")}
+            for f in fund_results
+        ],
         "total": total,
     }
 

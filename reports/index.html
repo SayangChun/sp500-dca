@@ -35,6 +35,7 @@ h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: -0.01em; }
 .down { color: var(--down); }
 .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 18px 10px; margin-bottom: 24px; }
 .panel h2 { font-size: 15px; margin: 0 0 14px; font-weight: 600; }
+.panel a { color: var(--blue); text-decoration: none; }
 .chart svg { width: 100%; height: auto; display: block; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
 th, td { padding: 10px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -50,7 +51,7 @@ tbody tr:hover { background: #fafcff; }
 <body>
 <div class="wrap">
   <h1>标普500指数基金每日定投</h1>
-  <div class="sub">起投 2026-08-17 · 数据源：天天基金（东方财富）历史净值 + 申购状态 · 最后更新 2026-12-18 21:38 (UTC+8) ·
+  <div class="sub">起投 2026-08-17 · 数据源：天天基金（东方财富）历史净值 + 申购状态 · 最后更新 2026-12-20 19:28 (UTC+8) ·
     <a href="https://github.com/SayangChun/sp500-dca">GitHub 仓库</a> · <a href="https://sayangchun.github.io/sp500-dca/">本页永久链接</a></div>
 
   <div class="cards"><div class="card"><div class="k">累计投入</div><div class="v ">¥1,619.19</div></div><div class="card"><div class="k">当前市值</div><div class="v ">¥1,548.62</div></div><div class="card"><div class="k">累计盈亏</div><div class="v down">¥-70.57</div></div><div class="card"><div class="k">累计收益率</div><div class="v down">-4.36%</div></div><div class="card"><div class="k">最新净值日</div><div class="v ">2026-12-17</div></div><div class="card"><div class="k">定投交易日</div><div class="v ">81 天</div></div><div class="card"><div class="k">暂停申购跳过</div><div class="v ">2 天</div></div><div class="card"><div class="k">节假日休市</div><div class="v ">6 天</div></div></div>
@@ -66,7 +67,15 @@ tbody tr:hover { background: #fafcff; }
     <table>
       <thead><tr><th>基金</th><th>代码</th><th>每日定投</th><th>定投交易日</th><th>投入本金</th>
       <th>持有份额</th><th>成本净值</th><th>最新净值</th><th>当前市值</th><th>累计盈亏</th><th>收益率</th></tr></thead>
-      <tbody><tr><td>摩根标普500 A</td><td>017641</td><td>¥9.99</td><td>81</td><td>809.19</td><td>485.78</td><td>1.6658</td><td>1.5934</td><td>774.04</td><td class="down">-35.15</td><td class="down">-4.34%</td></tr><tr><td>摩根标普500 C</td><td>019305</td><td>¥10.00</td><td>81</td><td>810.00</td><td>491.17</td><td>1.6491</td><td>1.5770</td><td>774.58</td><td class="down">-35.42</td><td class="down">-4.37%</td></tr></tbody>
+      <tbody><tr><td>摩根标普500 A</td><td>017641</td><td>¥1.00</td><td>81</td><td>809.19</td><td>485.78</td><td>1.6658</td><td>1.5934</td><td>774.04</td><td class="down">-35.15</td><td class="down">-4.34%</td></tr><tr><td>摩根标普500 C</td><td>019305</td><td>—</td><td>81</td><td>810.00</td><td>491.17</td><td>1.6491</td><td>1.5770</td><td>774.58</td><td class="down">-35.42</td><td class="down">-4.37%</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h2>定投调整记录</h2>
+    <table>
+      <thead><tr><th>生效日期</th><th style="text-align:left">调整内容</th><th style="text-align:left">依据</th></tr></thead>
+      <tbody><tr><td>2026-12-18</td><td style="white-space:normal;text-align:left">A 类（017641）代销机构单日限额调整为 ¥1（直销机构暂停申购），C 类（019305）暂停申购；定投改为仅 A 类每个可申购交易日 ¥1.00，C 类原持有份额继续保留并计入市值</td><td style="white-space:normal;text-align:left"><a href="https://fund.eastmoney.com/gonggao/017641,AN202612171832825313.html">摩根基金管理（中国）有限公司 2026-12-18 公告</a></td></tr></tbody>
     </table>
   </div>
 
@@ -99,13 +108,13 @@ tbody tr:hover { background: #fafcff; }
     <div class="note">
       <ol>
         <li>投资日：仅在该基金为交易日的当天执行；非交易日不申购。</li>
-        <li>申购状态：仅当该交易日「开放申购」时执行；公告「暂停申购」的交易日一律不执行。</li>
+        <li>申购状态：仅当该交易日可申购时执行；公告「暂停申购」的交易日不执行（若公告为「代销机构限额、直销机构暂停申购」，定投金额不超过代销限额时视为可申购）。</li>
         <li>申购时段：交易日 9:30–15:00；15:00 前提交的申请视为当日（T 日）。</li>
         <li>确认规则：QDII 基金按 <b>T 日单位净值</b>确认份额，<b>T+2 个交易日</b>确认。</li>
         <li>份额计算：净申购金额 = 定投金额 ÷ (1 + 申购费率)；份额 = 净申购金额 ÷ T 日单位净值，四舍五入保留 <b>2 位小数</b>。</li>
       </ol>
       <ul>
-        <li>摩根标普500指数(QDII)人民币A（017641）：每个可申购交易日 ¥9.99，免申购费，单日累计购买上限 ¥10</li><li>摩根标普500指数(QDII)人民币C（019305）：每个可申购交易日 ¥10.00，免申购费，单日累计购买上限 ¥10</li>
+        <li>摩根标普500指数(QDII)人民币A（017641）：2026-08-17 起每个可申购交易日 ¥9.99；2026-12-18 起每个可申购交易日 ¥1.00；免申购费；单日累计购买上限 ¥1</li><li>摩根标普500指数(QDII)人民币C（019305）：2026-08-17 起每个可申购交易日 ¥10.00；2026-12-18 起不再定投；免申购费；该份额暂停申购，原持有份额继续保留并计入市值</li>
         <li>起投日：2026-08-17，无终止日期。</li>
       </ul>
       数据由 <code>scripts/update.py</code> 每小时自动抓取并重算，GitHub Actions 提交更新（数据无变化时不产生提交）。<br>

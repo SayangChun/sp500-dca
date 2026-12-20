@@ -14,28 +14,57 @@
     "2026-09-25": "中秋节",
     "2026-10-01": "国庆节"
   },
+  "rule_changes": [
+    {
+      "date": "2026-12-18",
+      "change": "A 类（017641）代销机构单日限额调整为 ¥1（直销机构暂停申购），C 类（019305）暂停申购；定投改为仅 A 类每个可申购交易日 ¥1.00，C 类原持有份额继续保留并计入市值",
+      "source": "摩根基金管理（中国）有限公司 2026-12-18 公告",
+      "url": "https://fund.eastmoney.com/gonggao/017641,AN202612171832825313.html"
+    }
+  ],
   "funds": [
     {
       "code": "017641",
       "name": "摩根标普500指数(QDII)人民币A",
       "short_name": "摩根标普500 A",
       "share_class": "A",
-      "daily_amount": 9.99,
       "purchase_fee_rate": 0.0,
-      "daily_limit": 10.0,
+      "daily_limit": 1.0,
       "min_amount": 1.0,
-      "verify_shares": null
+      "verify_shares": null,
+      "amount_schedule": [
+        {
+          "from": "2026-08-17",
+          "daily_amount": 9.99
+        },
+        {
+          "from": "2026-12-18",
+          "daily_amount": 1.0,
+          "distribution_limit": 1.0,
+          "note": "代销机构单日限额 1 元，直销机构暂停申购"
+        }
+      ]
     },
     {
       "code": "019305",
       "name": "摩根标普500指数(QDII)人民币C",
       "short_name": "摩根标普500 C",
       "share_class": "C",
-      "daily_amount": 10.0,
       "purchase_fee_rate": 0.0,
       "daily_limit": 10.0,
       "min_amount": 1.0,
-      "verify_shares": null
+      "verify_shares": null,
+      "note": "该份额暂停申购，原持有份额继续保留并计入市值",
+      "amount_schedule": [
+        {
+          "from": "2026-08-17",
+          "daily_amount": 10.0
+        },
+        {
+          "from": "2026-12-18",
+          "daily_amount": 0.0
+        }
+      ]
     }
   ]
 }
