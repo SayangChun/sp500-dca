@@ -484,5 +484,11 @@
     "invested": 1619.19,
     "market_value": 1548.62,
     "profit": -70.57
+  },
+  {
+    "date": "2026-12-18",
+    "invested": 1620.19,
+    "market_value": 1568.86,
+    "profit": -51.33
   }
 ]
