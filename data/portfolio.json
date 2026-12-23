@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-22T21:29:42+08:00",
+  "updated_at": "2026-12-24T00:17:42+08:00",
   "start_date": "2026-08-17",
   "confirm_lag": 2,
   "share_decimals": 2,
-  "latest_nav_date": "2026-12-21",
+  "latest_nav_date": "2026-12-22",
   "source": "天天基金（东方财富）历史净值 + 申购状态",
   "status_source": {
     "017641": "eastmoney-lsjz",
@@ -61,17 +61,17 @@
       "daily_amount": 1.0,
       "purchase_fee_rate": 0.0,
       "daily_limit": 1.0,
-      "trading_days": 83,
+      "trading_days": 84,
       "skipped_days": 2,
-      "shares": 487.02,
-      "invested": 811.19,
+      "shares": 487.64,
+      "invested": 812.19,
       "total_fee": 0.0,
       "avg_cost": 1.6656,
-      "latest_nav": 1.623,
-      "latest_nav_date": "2026-12-21",
-      "market_value": 790.43,
-      "profit": -20.76,
-      "return_rate": -0.025588,
+      "latest_nav": 1.6162,
+      "latest_nav_date": "2026-12-22",
+      "market_value": 788.12,
+      "profit": -24.07,
+      "return_rate": -0.029631,
       "verify": null,
       "skipped": [
         {
@@ -110,11 +110,11 @@
       "invested": 810.0,
       "total_fee": 0.0,
       "avg_cost": 1.6491,
-      "latest_nav": 1.6061,
-      "latest_nav_date": "2026-12-21",
-      "market_value": 788.87,
-      "profit": -21.13,
-      "return_rate": -0.026089,
+      "latest_nav": 1.5994,
+      "latest_nav_date": "2026-12-22",
+      "market_value": 785.58,
+      "profit": -24.42,
+      "return_rate": -0.030151,
       "verify": null,
       "skipped": [
         {
@@ -142,13 +142,13 @@
   ],
   "total": {
     "daily_amount": 1.0,
-    "trading_days": 83,
+    "trading_days": 84,
     "skipped_days": 2,
-    "invested": 1621.19,
-    "shares": 978.19,
+    "invested": 1622.19,
+    "shares": 978.81,
     "total_fee": 0.0,
-    "market_value": 1579.3,
-    "profit": -41.89,
-    "return_rate": -0.025839
+    "market_value": 1573.7,
+    "profit": -48.49,
+    "return_rate": -0.029892
   }
 }
