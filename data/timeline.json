@@ -396,117 +396,129 @@
     "profit": -73.46
   },
   {
-    "date": "2026-11-27",
+    "date": "2026-11-26",
     "invested": 1339.33,
-    "market_value": 1283.65,
-    "profit": -55.68
+    "market_value": 1265.97,
+    "profit": -73.36
+  },
+  {
+    "date": "2026-11-27",
+    "invested": 1359.32,
+    "market_value": 1303.9,
+    "profit": -55.42
   },
   {
     "date": "2026-11-30",
-    "invested": 1359.32,
-    "market_value": 1311.24,
-    "profit": -48.08
+    "invested": 1379.31,
+    "market_value": 1331.62,
+    "profit": -47.69
   },
   {
     "date": "2026-12-01",
-    "invested": 1379.31,
-    "market_value": 1340.84,
-    "profit": -38.47
+    "invested": 1399.3,
+    "market_value": 1361.37,
+    "profit": -37.93
   },
   {
     "date": "2026-12-02",
-    "invested": 1399.3,
-    "market_value": 1360.43,
-    "profit": -38.87
+    "invested": 1419.29,
+    "market_value": 1380.96,
+    "profit": -38.33
   },
   {
     "date": "2026-12-03",
-    "invested": 1419.29,
-    "market_value": 1380.74,
-    "profit": -38.55
+    "invested": 1439.28,
+    "market_value": 1401.27,
+    "profit": -38.01
   },
   {
     "date": "2026-12-04",
-    "invested": 1439.28,
-    "market_value": 1382.31,
-    "profit": -56.97
+    "invested": 1459.27,
+    "market_value": 1402.56,
+    "profit": -56.71
   },
   {
     "date": "2026-12-07",
-    "invested": 1459.27,
-    "market_value": 1390.05,
-    "profit": -69.22
+    "invested": 1479.26,
+    "market_value": 1410.12,
+    "profit": -69.14
   },
   {
     "date": "2026-12-08",
-    "invested": 1479.26,
-    "market_value": 1415.9,
-    "profit": -63.36
+    "invested": 1499.25,
+    "market_value": 1436.06,
+    "profit": -63.19
   },
   {
     "date": "2026-12-09",
-    "invested": 1499.25,
-    "market_value": 1436.43,
-    "profit": -62.82
+    "invested": 1519.24,
+    "market_value": 1456.59,
+    "profit": -62.65
   },
   {
     "date": "2026-12-10",
-    "invested": 1519.24,
-    "market_value": 1418.18,
-    "profit": -101.06
+    "invested": 1539.23,
+    "market_value": 1437.81,
+    "profit": -101.42
   },
   {
     "date": "2026-12-11",
-    "invested": 1539.23,
-    "market_value": 1442.5,
-    "profit": -96.73
+    "invested": 1559.22,
+    "market_value": 1462.19,
+    "profit": -97.03
   },
   {
     "date": "2026-12-14",
-    "invested": 1559.22,
-    "market_value": 1446.94,
-    "profit": -112.28
+    "invested": 1579.21,
+    "market_value": 1466.42,
+    "profit": -112.79
   },
   {
     "date": "2026-12-15",
-    "invested": 1579.21,
-    "market_value": 1450.65,
-    "profit": -128.56
+    "invested": 1599.2,
+    "market_value": 1469.91,
+    "profit": -129.29
   },
   {
     "date": "2026-12-16",
-    "invested": 1599.2,
-    "market_value": 1485.91,
-    "profit": -113.29
+    "invested": 1619.19,
+    "market_value": 1505.37,
+    "profit": -113.82
   },
   {
     "date": "2026-12-17",
-    "invested": 1619.19,
-    "market_value": 1548.62,
-    "profit": -70.57
+    "invested": 1639.18,
+    "market_value": 1568.64,
+    "profit": -70.54
   },
   {
     "date": "2026-12-18",
-    "invested": 1620.19,
-    "market_value": 1568.86,
-    "profit": -51.33
+    "invested": 1640.18,
+    "market_value": 1589.13,
+    "profit": -51.05
   },
   {
     "date": "2026-12-21",
-    "invested": 1621.19,
-    "market_value": 1579.3,
-    "profit": -41.89
+    "invested": 1641.18,
+    "market_value": 1599.69,
+    "profit": -41.49
   },
   {
     "date": "2026-12-22",
-    "invested": 1622.19,
-    "market_value": 1573.7,
-    "profit": -48.49
+    "invested": 1642.18,
+    "market_value": 1594.01,
+    "profit": -48.17
   },
   {
     "date": "2026-12-23",
-    "invested": 1623.19,
-    "market_value": 1586.68,
-    "profit": -36.51
+    "invested": 1643.18,
+    "market_value": 1607.15,
+    "profit": -36.03
+  },
+  {
+    "date": "2026-12-24",
+    "invested": 1644.18,
+    "market_value": 1617.52,
+    "profit": -26.66
   }
 ]

@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-25T01:00:55+08:00",
+  "updated_at": "2026-12-26T01:03:03+08:00",
   "start_date": "2026-08-17",
   "confirm_lag": 2,
   "share_decimals": 2,
-  "latest_nav_date": "2026-12-23",
+  "latest_nav_date": "2026-12-24",
   "source": "天天基金（东方财富）历史净值 + 申购状态",
   "status_source": {
     "017641": "eastmoney-lsjz",
@@ -21,18 +21,6 @@
       "navs": {
         "摩根标普500 A": 1.7152,
         "摩根标普500 C": 1.6989
-      }
-    },
-    {
-      "date": "2026-11-26",
-      "status": "暂停申购",
-      "funds": [
-        "摩根标普500 A",
-        "摩根标普500 C"
-      ],
-      "navs": {
-        "摩根标普500 A": 1.5898,
-        "摩根标普500 C": 1.5736
       }
     }
   ],
@@ -61,28 +49,22 @@
       "daily_amount": 1.0,
       "purchase_fee_rate": 0.0,
       "daily_limit": 1.0,
-      "trading_days": 85,
-      "skipped_days": 2,
-      "shares": 488.25,
-      "invested": 813.19,
+      "trading_days": 87,
+      "skipped_days": 1,
+      "shares": 495.14,
+      "invested": 824.18,
       "total_fee": 0.0,
-      "avg_cost": 1.6655,
-      "latest_nav": 1.6285,
-      "latest_nav_date": "2026-12-23",
-      "market_value": 795.12,
-      "profit": -18.07,
-      "return_rate": -0.022227,
+      "avg_cost": 1.6645,
+      "latest_nav": 1.638,
+      "latest_nav_date": "2026-12-24",
+      "market_value": 811.04,
+      "profit": -13.14,
+      "return_rate": -0.015944,
       "verify": null,
       "skipped": [
         {
           "date": "2026-09-07",
           "nav": 1.7152,
-          "status": "暂停申购",
-          "reason": "基金当日暂停申购，定投未执行"
-        },
-        {
-          "date": "2026-11-26",
-          "nav": 1.5898,
           "status": "暂停申购",
           "reason": "基金当日暂停申购，定投未执行"
         }
@@ -104,28 +86,22 @@
       "daily_amount": 0.0,
       "purchase_fee_rate": 0.0,
       "daily_limit": 10.0,
-      "trading_days": 81,
-      "skipped_days": 2,
-      "shares": 491.17,
-      "invested": 810.0,
+      "trading_days": 82,
+      "skipped_days": 1,
+      "shares": 497.52,
+      "invested": 820.0,
       "total_fee": 0.0,
-      "avg_cost": 1.6491,
-      "latest_nav": 1.6116,
-      "latest_nav_date": "2026-12-23",
-      "market_value": 791.57,
-      "profit": -18.43,
-      "return_rate": -0.022754,
+      "avg_cost": 1.6482,
+      "latest_nav": 1.621,
+      "latest_nav_date": "2026-12-24",
+      "market_value": 806.48,
+      "profit": -13.52,
+      "return_rate": -0.016488,
       "verify": null,
       "skipped": [
         {
           "date": "2026-09-07",
           "nav": 1.6989,
-          "status": "暂停申购",
-          "reason": "基金当日暂停申购，定投未执行"
-        },
-        {
-          "date": "2026-11-26",
-          "nav": 1.5736,
           "status": "暂停申购",
           "reason": "基金当日暂停申购，定投未执行"
         }
@@ -142,13 +118,13 @@
   ],
   "total": {
     "daily_amount": 1.0,
-    "trading_days": 85,
-    "skipped_days": 2,
-    "invested": 1623.19,
-    "shares": 979.42,
+    "trading_days": 87,
+    "skipped_days": 1,
+    "invested": 1644.18,
+    "shares": 992.66,
     "total_fee": 0.0,
-    "market_value": 1586.68,
-    "profit": -36.51,
-    "return_rate": -0.022493
+    "market_value": 1617.52,
+    "profit": -26.66,
+    "return_rate": -0.016215
   }
 }
